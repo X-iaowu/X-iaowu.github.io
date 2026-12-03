@@ -1,1 +1,1 @@
-[{"title":"My First Blog","path":"/2026/12/03/My-First-Blog/","content":"My first hexo blog. You need run these commands after updating the blog. hexo g # 生成页面hexo d # 部署发布","domains":["blog"]}]
+[{"title":"My First Blog","path":"/2026/12/03/My-First-Blog/","content":"概述My first hexo blog. You need run these commands after updating the blog. hexo g # 生成页面hexo d # 部署发布","anchors":[{"id":"概述","text":"概述","offset":0}],"domains":["blog"]}]
