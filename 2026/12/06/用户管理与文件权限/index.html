@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="zn-ch" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>用户管理与文件权限 | 沙漠中的草V</title><meta name="author" content="沙漠中的草V"><meta name="copyright" content="沙漠中的草V"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="用户管理用户和用户组用户：Linux系统的使用者。分为以下三类：  管理员（root） 系统用户 普通用户  用户组：由一个或者多个用户组成。 两个概念：  UID：用户的标识 GID：用户组的标识  多个用户可以同时使用Linux系统，而且不同的用户可以执行不同的用户权限。 三个核心文件 &#x2F;etc&#x2F;passwd &#x2F;etc&#x2F;shadow &#x2F;etc&amp;">
+<meta property="og:type" content="article">
+<meta property="og:title" content="用户管理与文件权限">
+<meta property="og:url" content="http://example.com/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/index.html">
+<meta property="og:site_name" content="沙漠中的草V">
+<meta property="og:description" content="用户管理用户和用户组用户：Linux系统的使用者。分为以下三类：  管理员（root） 系统用户 普通用户  用户组：由一个或者多个用户组成。 两个概念：  UID：用户的标识 GID：用户组的标识  多个用户可以同时使用Linux系统，而且不同的用户可以执行不同的用户权限。 三个核心文件 &#x2F;etc&#x2F;passwd &#x2F;etc&#x2F;shadow &#x2F;etc&amp;">
+<meta property="og:locale" content="zn_CH">
+<meta property="og:image" content="http://example.com/image/avatar.png">
+<meta property="article:published_time" content="2026-12-06T05:53:45.000Z">
+<meta property="article:modified_time" content="2026-12-06T06:35:25.995Z">
+<meta property="article:author" content="沙漠中的草V">
+<meta property="article:tag" content="Linux基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/image/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "用户管理与文件权限",
+  "url": "http://example.com/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/",
+  "image": "http://example.com/image/avatar.png",
+  "datePublished": "2026-12-06T05:53:45.000Z",
+  "dateModified": "2026-12-06T06:35:25.995Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "沙漠中的草V",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/butterfly-icon.png"><link rel="canonical" href="http://example.com/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":230,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: 'Load More',
+    errorText: 'Failed to load gallery'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '用户管理与文件权限',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/image/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">2</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">1</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">0</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder"></i><span> Categories</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> Movie</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/links/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/image/avatar.png" alt="Logo"><span class="site-name">沙漠中的草V</span></a><a class="nav-page-title" href="/"><span class="site-name">用户管理与文件权限</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder"></i><span> Categories</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> Movie</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/links/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> About</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">用户管理与文件权限</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-06T05:53:45.000Z" title="Created 2026-12-06 13:53:45">2026-12-06</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-06T06:35:25.995Z" title="Updated 2026-12-06 14:35:25">2026-12-06</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="用户管理"><a href="#用户管理" class="headerlink" title="用户管理"></a>用户管理</h2><h3 id="用户和用户组"><a href="#用户和用户组" class="headerlink" title="用户和用户组"></a>用户和用户组</h3><p>用户：Linux系统的使用者。分为以下三类：</p>
+<ul>
+<li>管理员（root）</li>
+<li>系统用户</li>
+<li>普通用户</li>
+</ul>
+<p>用户组：由一个或者多个用户组成。</p>
+<p>两个概念：</p>
+<ul>
+<li>UID：用户的标识</li>
+<li>GID：用户组的标识</li>
+</ul>
+<p>多个用户可以同时使用Linux系统，而且不同的用户可以执行不同的用户权限。</p>
+<h3 id="三个核心文件"><a href="#三个核心文件" class="headerlink" title="三个核心文件"></a>三个核心文件</h3><ul>
+<li>&#x2F;etc&#x2F;passwd</li>
+<li>&#x2F;etc&#x2F;shadow</li>
+<li>&#x2F;etc&#x2F;group</li>
+</ul>
+<p>以用户登录为例：</p>
+<ol>
+<li>选择用户并输入密码，点击登录</li>
+<li>系统根据用户名，进入<code>/etc/passwd</code>文件找到对应的UID</li>
+<li>进入<code>/etc/group</code>文件找到对应的GID</li>
+<li>成功找到UID和GID后，证明该用户在Linux系统中合法存在</li>
+<li>进入<code>/etc/shadow</code>文件找到该用户加密后的密码</li>
+<li>比对成功就可以进入Linux系统</li>
+</ol>
+<h4 id="etc-passwd"><a href="#etc-passwd" class="headerlink" title="/etc/passwd"></a><code>/etc/passwd</code></h4><p>以下为<code>/etc/passwd</code>文件内容</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">root:x:0:0:root:/root:/bin/bash</span><br><span class="line">daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin</span><br><span class="line">bin:x:2:2:bin:/bin:/usr/sbin/nologin</span><br><span class="line">sys:x:3:3:sys:/dev:/usr/sbin/nologin</span><br><span class="line">sync:x:4:65534:sync:/bin:/bin/sync</span><br><span class="line">games:x:5:60:games:/usr/games:/usr/sbin/nologin</span><br><span class="line">man:x:6:12:man:/var/cache/man:/usr/sbin/nologin</span><br><span class="line">lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin</span><br><span class="line">mail:x:8:8:mail:/var/mail:/usr/sbin/nologin</span><br><span class="line">news:x:9:9:news:/var/spool/news:/usr/sbin/nologin</span><br><span class="line">uucp:x:10:10:uucp:/var/spool/uucp:/usr/sbin/nologin</span><br><span class="line">proxy:x:13:13:proxy:/bin:/usr/sbin/nologin</span><br><span class="line">www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin</span><br><span class="line">backup:x:34:34:backup:/var/backups:/usr/sbin/nologin</span><br><span class="line">list:x:38:38:Mailing List Manager:/var/list:/usr/sbin/nologin</span><br><span class="line">irc:x:39:39:ircd:/run/ircd:/usr/sbin/nologin</span><br><span class="line">_apt:x:42:65534::/nonexistent:/usr/sbin/nologin</span><br><span class="line">nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin</span><br><span class="line">systemd-network:x:998:998:systemd Network Management:/:/usr/sbin/nologin</span><br><span class="line">systemd-timesync:x:996:996:systemd Time Synchronization:/:/usr/sbin/nologin</span><br><span class="line">dhcpcd:x:100:65534:DHCP Client Daemon,,,:/usr/lib/dhcpcd:/bin/false</span><br><span class="line">messagebus:x:101:101::/nonexistent:/usr/sbin/nologin</span><br><span class="line">syslog:x:102:102::/nonexistent:/usr/sbin/nologin</span><br><span class="line">systemd-resolve:x:991:991:systemd Resolver:/:/usr/sbin/nologin</span><br><span class="line">uuidd:x:103:103::/run/uuidd:/usr/sbin/nologin</span><br><span class="line">usbmux:x:104:46:usbmux daemon,,,:/var/lib/usbmux:/usr/sbin/nologin</span><br><span class="line">tss:x:105:105:TPM software stack,,,:/var/lib/tpm:/bin/false</span><br><span class="line">systemd-oom:x:990:990:systemd Userspace OOM Killer:/:/usr/sbin/nologin</span><br><span class="line">kernoops:x:106:65534:Kernel Oops Tracking Daemon,,,:/:/usr/sbin/nologin</span><br><span class="line">whoopsie:x:107:109::/nonexistent:/bin/false</span><br><span class="line">dnsmasq:x:999:65534:dnsmasq:/var/lib/misc:/usr/sbin/nologin</span><br><span class="line">avahi:x:108:111:Avahi mDNS daemon,,,:/run/avahi-daemon:/usr/sbin/nologin</span><br><span class="line">tcpdump:x:109:112::/nonexistent:/usr/sbin/nologin</span><br><span class="line">sssd:x:110:113:SSSD system user,,,:/var/lib/sss:/usr/sbin/nologin</span><br><span class="line">speech-dispatcher:x:111:29:Speech Dispatcher,,,:/run/speech-dispatcher:/bin/false</span><br><span class="line">cups-pk-helper:x:112:114:user for cups-pk-helper service,,,:/nonexistent:/usr/sbin/nologin</span><br><span class="line">fwupd-refresh:x:989:989:Firmware update daemon:/var/lib/fwupd:/usr/sbin/nologin</span><br><span class="line">saned:x:113:116::/var/lib/saned:/usr/sbin/nologin</span><br><span class="line">geoclue:x:114:117::/var/lib/geoclue:/usr/sbin/nologin</span><br><span class="line">cups-browsed:x:115:114::/nonexistent:/usr/sbin/nologin</span><br><span class="line">hplip:x:116:7:HPLIP system user,,,:/run/hplip:/bin/false</span><br><span class="line">gnome-remote-desktop:x:988:988:GNOME Remote Desktop:/var/lib/gnome-remote-desktop:/usr/sbin/nologin</span><br><span class="line">polkitd:x:987:987:User for polkitd:/:/usr/sbin/nologin</span><br><span class="line">rtkit:x:117:119:RealtimeKit,,,:/proc:/usr/sbin/nologin</span><br><span class="line">colord:x:118:120:colord colour management daemon,,,:/var/lib/colord:/usr/sbin/nologin</span><br><span class="line">gnome-initial-setup:x:119:65534::/run/gnome-initial-setup/:/bin/false</span><br><span class="line">gdm:x:120:121:Gnome Display Manager:/var/lib/gdm3:/bin/false</span><br><span class="line">nm-openvpn:x:121:122:NetworkManager OpenVPN,,,:/var/lib/openvpn/chroot:/usr/sbin/nologin</span><br><span class="line">qiwei:x:1000:1000:qiwei:/home/qiwei:/bin/bash</span><br><span class="line">sshd:x:122:65534::/run/sshd:/usr/sbin/nologin</span><br></pre></td></tr></table></figure>
+
+<p>每一行都记录了一个用户的信息，root就是管理员用户，其他大部分都是系统创建的系统用户，qiwei是我们创建的普通用户。</p>
+<p>以qiwei用户为例，解析格式。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">qiwei:x:1000:1000:qiwei:/home/qiwei:/bin/bash</span><br></pre></td></tr></table></figure>
+<p>用户名：密码（x）：UID：GID：用户信息说明栏：用户目录：Shell</p>
+<p>密码统一用x代替，实际保存在<code>/etc/shadow</code>文件中</p>
+<p>UID：<br>    - 管理员（root）：具有系统所有权限（0）<br>    - 系统用户：管理系统运行服务（1~999）<br>    - 普通用户：具有系统一部分权限（1000+）</p>
+<p>Linux不认用户名，而是根据UID鉴别</p>
+<h4 id="etc-shadow"><a href="#etc-shadow" class="headerlink" title="/etc/shadow"></a><code>/etc/shadow</code></h4><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemd-oom:!*:20710::::::</span><br><span class="line">kernoops:!:20710::::::</span><br><span class="line">whoopsie:!:20710::::::</span><br><span class="line">dnsmasq:!:20710::::::</span><br><span class="line">avahi:!:20710::::::</span><br><span class="line">tcpdump:!:20710::::::</span><br><span class="line">sssd:!:20710::::::</span><br><span class="line">speech-dispatcher:!:20710::::::</span><br><span class="line">cups-pk-helper:!:20710::::::</span><br><span class="line">fwupd-refresh:!*:20710::::::</span><br><span class="line">saned:!:20710::::::</span><br><span class="line">geoclue:!:20710::::::</span><br><span class="line">cups-browsed:!:20710::::::</span><br><span class="line">hplip:!:20710::::::</span><br><span class="line">gnome-remote-desktop:!*:20710::::::</span><br><span class="line">polkitd:!*:20710::::::</span><br><span class="line">rtkit:!:20710::::::</span><br><span class="line">colord:!:20710::::::</span><br><span class="line">gnome-initial-setup:!:20710::::::</span><br><span class="line">gdm:!:20710::::::</span><br><span class="line">nm-openvpn:!:20710::::::</span><br><span class="line">qiwei:$6$Cf7v6j1Ozf89b1cs$NsEU2nimLyksuRELFJC5ULWP1eEDadEfx./ObNEpOKeeXwKYHWNl1k46m1wzYex4BZh1OCQquy5oi35LPFAOt/:20779:0:99999:7:::</span><br><span class="line">sshd:!:20780::::::</span><br></pre></td></tr></table></figure>
+
+<p>还是以qiwei用户为例</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">qiwei:$6$Cf7v6j1Ozf89b1cs$NsEU2nimLyksuRELFJC5ULWP1eEDadEfx./ObNEpOKeeXwKYHWNl1k46m1wzYex4BZh1OCQquy5oi35LPFAOt/:20779:0:99999:7:::</span><br></pre></td></tr></table></figure>
+
+<p>用户名：加密密码：最后一次修改时间：最小修改时间间隔：密码有效期：密码需要变更前的警告天数：密码过期后的宽限时间：账号失效时间：保留字段</p>
+<h4 id="etc-group"><a href="#etc-group" class="headerlink" title="/etc/group"></a><code>/etc/group</code></h4><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemd-oom:x:990:</span><br><span class="line">bluetooth:x:107:</span><br><span class="line">rdma:x:108:</span><br><span class="line">whoopsie:x:109:</span><br><span class="line">netdev:x:110:</span><br><span class="line">avahi:x:111:</span><br><span class="line">tcpdump:x:112:</span><br><span class="line">sssd:x:113:</span><br><span class="line">lpadmin:x:114:qiwei</span><br><span class="line">fwupd-refresh:x:989:</span><br><span class="line">scanner:x:115:saned</span><br><span class="line">saned:x:116:</span><br><span class="line">geoclue:x:117:</span><br><span class="line">pipewire:x:118:</span><br><span class="line">gnome-remote-desktop:x:988:</span><br><span class="line">polkitd:x:987:</span><br><span class="line">rtkit:x:119:</span><br><span class="line">colord:x:120:</span><br><span class="line">gdm:x:121:</span><br><span class="line">nm-openvpn:x:122:</span><br><span class="line">lxd:x:123:qiwei</span><br><span class="line">qiwei:x:1000:</span><br><span class="line">gamemode:x:986:</span><br><span class="line">gnome-initial-setup:x:985:</span><br></pre></td></tr></table></figure>
+<p>默认直接使用用户名新创建一个用户组</p>
+<p>组名：族群密码（x）：GID：此群组支持的账号名称</p>
+<h2 id="文件权限"><a href="#文件权限" class="headerlink" title="文件权限"></a>文件权限</h2><table>
+<thead>
+<tr>
+<th>文件类型</th>
+<th>用户权限</th>
+<th>用户组权限</th>
+<th>其他用户权限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第0位</td>
+<td>第1、2、3位</td>
+<td>第4、5、6位</td>
+<td>第7、8、9位</td>
+</tr>
+<tr>
+<td>d：目录</td>
+<td>r,w,x</td>
+<td>r,w,x</td>
+<td>r,w,x</td>
+</tr>
+<tr>
+<td>-：文件</td>
+<td>读、写、执行</td>
+<td>读、写、执行</td>
+<td>读、写、执行</td>
+</tr>
+</tbody></table>
+<ul>
+<li>用户权限：创建该文件的用户的权限</li>
+<li>用户组权限：和创建该文件的用户同组的其他用户的权限</li>
+<li>其他用户权限：除上述用户以外的用户的权限</li>
+</ul>
+<p>可以用<code>ls -l</code>查看文件权限</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">沙漠中的草V</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/">http://example.com/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Linux%E5%9F%BA%E7%A1%80/">Linux基础</a></div><div class="post-share"><div class="social-share" data-image="/image/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/03/My-First-Blog/" title="My First Blog"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">My First Blog</div></div><div class="info-2"><div class="info-item-1">我的第一篇文章，敬请期待！ 概述My first hexo blog. Run this command to add a new article. hexo new &quot;title&quot;  You need run these commands after updating the blog. hexo g # 生成页面hexo d # 部署发布hexo g -d   </div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/image/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">沙漠中的草V</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">2</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">1</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">0</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/X-iaowu" target="_blank" title="Github"><i class="fab fa-github"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86"><span class="toc-number">1.</span> <span class="toc-text">用户管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%A8%E6%88%B7%E5%92%8C%E7%94%A8%E6%88%B7%E7%BB%84"><span class="toc-number">1.1.</span> <span class="toc-text">用户和用户组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E4%B8%AA%E6%A0%B8%E5%BF%83%E6%96%87%E4%BB%B6"><span class="toc-number">1.2.</span> <span class="toc-text">三个核心文件</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#etc-passwd"><span class="toc-number">1.2.1.</span> <span class="toc-text">&#x2F;etc&#x2F;passwd</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#etc-shadow"><span class="toc-number">1.2.2.</span> <span class="toc-text">&#x2F;etc&#x2F;shadow</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#etc-group"><span class="toc-number">1.2.3.</span> <span class="toc-text">&#x2F;etc&#x2F;group</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90"><span class="toc-number">2.</span> <span class="toc-text">文件权限</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/" title="用户管理与文件权限">用户管理与文件权限</a><time datetime="2026-12-06T05:53:45.000Z" title="Created 2026-12-06 13:53:45">2026-12-06</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/My-First-Blog/" title="My First Blog">My First Blog</a><time datetime="2026-12-03T02:37:36.000Z" title="Created 2026-12-03 10:37:36">2026-12-03</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/image/index.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 沙漠中的草V</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
