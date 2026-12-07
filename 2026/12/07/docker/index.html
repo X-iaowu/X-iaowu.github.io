@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="zn-ch" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>docker | 沙漠中的草V</title><meta name="author" content="沙漠中的草V"><meta name="copyright" content="沙漠中的草V"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Docker基础概念容器共享主机内核，轻量、隔离且高效，不像虚拟机需要完整的操作系统，下图展示了Docker容器的基本架构：  上层是多个容器（APP A~F），每个容器独立运行一个应用 中间层是Docker，负责管理这些容器 底层是主机操作系统（Host OS）和基础设施，为容器提供硬件和系统支持   容器化遵循不可变基础设施的理念：  应用和环境被打包成不可变的镜像 每次部署都使用相同的镜像">
+<meta property="og:type" content="article">
+<meta property="og:title" content="docker">
+<meta property="og:url" content="http://example.com/2026/12/07/docker/index.html">
+<meta property="og:site_name" content="沙漠中的草V">
+<meta property="og:description" content="Docker基础概念容器共享主机内核，轻量、隔离且高效，不像虚拟机需要完整的操作系统，下图展示了Docker容器的基本架构：  上层是多个容器（APP A~F），每个容器独立运行一个应用 中间层是Docker，负责管理这些容器 底层是主机操作系统（Host OS）和基础设施，为容器提供硬件和系统支持   容器化遵循不可变基础设施的理念：  应用和环境被打包成不可变的镜像 每次部署都使用相同的镜像">
+<meta property="og:locale" content="zn_CH">
+<meta property="og:image" content="http://example.com/image/avatar.png">
+<meta property="article:published_time" content="2026-12-07T13:10:52.000Z">
+<meta property="article:modified_time" content="2026-12-07T13:19:17.522Z">
+<meta property="article:author" content="沙漠中的草V">
+<meta property="article:tag" content="docker">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/image/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "docker",
+  "url": "http://example.com/2026/12/07/docker/",
+  "image": "http://example.com/image/avatar.png",
+  "datePublished": "2026-12-07T13:10:52.000Z",
+  "dateModified": "2026-12-07T13:19:17.522Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "沙漠中的草V",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/butterfly-icon.png"><link rel="canonical" href="http://example.com/2026/12/07/docker/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":230,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: 'Load More',
+    errorText: 'Failed to load gallery'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'docker',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/image/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">4</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">0</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder"></i><span> Categories</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> Movie</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/links/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/image/avatar.png" alt="Logo"><span class="site-name">沙漠中的草V</span></a><a class="nav-page-title" href="/"><span class="site-name">docker</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder"></i><span> Categories</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> Movie</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/links/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> About</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">docker</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-07T13:10:52.000Z" title="Created 2026-12-07 21:10:52">2026-12-07</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-07T13:19:17.522Z" title="Updated 2026-12-07 21:19:17">2026-12-07</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="Docker基础概念"><a href="#Docker基础概念" class="headerlink" title="Docker基础概念"></a>Docker基础概念</h1><p>容器共享主机内核，轻量、隔离且高效，不像虚拟机需要完整的操作系统，下图展示了Docker容器的基本架构：</p>
+<ul>
+<li>上层是多个容器（APP A~F），每个容器独立运行一个应用</li>
+<li>中间层是Docker，负责管理这些容器</li>
+<li>底层是主机操作系统（Host OS）和基础设施，为容器提供硬件和系统支持</li>
+</ul>
+<p><img src="/../image/docker%E6%9E%B6%E6%9E%84.png"></p>
+<p>容器化遵循不可变基础设施的理念：</p>
+<ol>
+<li>应用和环境被打包成不可变的镜像</li>
+<li>每次部署都使用相同的镜像</li>
+<li>配置通过环境变量或配置文件注入</li>
+<li>问题修复通过重新构建镜像而非修改运行中的容器</li>
+</ol>
+<h2 id="镜像（image）"><a href="#镜像（image）" class="headerlink" title="镜像（image）"></a>镜像（image）</h2><p>镜像是一个只读的模板，包含了运行应用所需的所有内容：代码、库文件、环境变量和配置文件</p>
+<p>特点：</p>
+<ul>
+<li>分层存储：镜像由多个层组成，每一层代表一次修改</li>
+<li>只读性：镜像本身是只读的，不能直接修改</li>
+<li>可复用：同一个镜像可以创建多个容器</li>
+<li>版本管理：通过标签（tag）进行版本管理</li>
+</ul>
+<p>镜像就像是一个安装程序或模板，它定义了应用运行所需的一切，但是本身不能直接运行</p>
+<h2 id="容器（container）"><a href="#容器（container）" class="headerlink" title="容器（container）"></a>容器（container）</h2><p>容器是镜像的运行实例，是一个轻量级、可移植的执行环境</p>
+<p>特点：</p>
+<ul>
+<li>隔离性：每个容器都有自己的文件系统、网络和进程空间</li>
+<li>临时性：容器可以被创建、启动、停止、删除</li>
+<li>可写层：容器在镜像的基础上添加了一个可写层</li>
+<li>进程级：容器内通常运行一个主进程</li>
+</ul>
+<p>如果镜像是类，那么容器就是对象实例，一个镜像可以创建多个容器</p>
+<h2 id="仓库（repository）"><a href="#仓库（repository）" class="headerlink" title="仓库（repository）"></a>仓库（repository）</h2><p>仓库是存储和分发镜像的地方，可以包含一个镜像的多个版本</p>
+<p>分类：</p>
+<ul>
+<li>公共仓库：如Docker Hub，任何人都可以使用</li>
+<li>私有仓库：企业内部搭建，用于存储私有镜像</li>
+<li>官方仓库：由软件官方维护的镜像仓库</li>
+</ul>
+<h3 id="Registry-VS-Repositiry"><a href="#Registry-VS-Repositiry" class="headerlink" title="Registry VS Repositiry"></a>Registry VS Repositiry</h3><p>镜像仓库（Docker Registry）负责存储、管理和分发镜像，并且提供了登录认证能力，建立了仓库的索引</p>
+<p>镜像仓库管理多个Repository，Repository通过命名来区分，每个Repository包含一个或多个镜像，镜像通过镜像名称和标签（tag）来区分</p>
+<p><img src="/../image/docker_register.png"></p>
+<p>registry：镜像的仓库，比如官方的是Docker Hub，它是开源的，registry上有很多的repository，redis、tomcat、MySQL等等repository组成了registry，它用于管理镜像仓库，起到的是服务器的作用，按照Docker的logo来看，registry是下面的鲸鱼</p>
+<p>repository：本身是一个仓库，这个仓库里面可以存放具体的镜像，是由某特定的docekr镜像的所有迭代版本组成的镜像仓库，比如tomcat下面有跟多个版本的镜像，它们共同组成了tomcat的repository，按照Docker的logo来看，repository是鲸鱼上面的集装箱</p>
+<h1 id="Docker安装"><a href="#Docker安装" class="headerlink" title="Docker安装"></a>Docker安装</h1><h1 id="Docker-Hello-world"><a href="#Docker-Hello-world" class="headerlink" title="Docker Hello world"></a>Docker Hello world</h1><p>Docker允许你在容器内运行应用程序，使用 <code>docker run</code>命令来在容器内运行一个应用程序</p>
+<p>输出Hello world</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">docker run ubuntu:<span class="number">15.10</span> /bin/<span class="built_in">echo</span> <span class="string">&quot;Hello world!&quot;</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>各个参数解析：</p>
+<ul>
+<li>docker：Docker的二进制执行文件</li>
+<li>run：与前面的docker组合来运行一个容器</li>
+<li>ubuntu:15.10：指定要运行的镜像，Docker首先在本地主机上查找镜像是否存在，如果不存在，Docker会从镜像仓库下载镜像</li>
+<li>&#x2F;bin&#x2F;echo “Hello world!”：在启动的容器里执行的命令</li>
+</ul>
+<p><strong>运行交互式的容器</strong></p>
+<p>可通过docker的两个参数，-i -t，让docker运行的容器实现对话的能力</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">docker run <span class="literal">-i</span> <span class="literal">-t</span> ubuntu:<span class="number">15.10</span> /bin/bash</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>-i：允许你对容器内的标准输入进行交互</li>
+<li>-t：在新容器内指定一个伪终端或终端</li>
+</ul>
+<p><strong>后台启动容器</strong></p>
+<p>使用以下命令创建一个以进程方式运行的容器</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop/PRODUCTS/newest/NVMP/nvmp<span class="variable">$</span> docker run <span class="literal">-d</span> rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span> /bin/bash <span class="literal">-c</span> <span class="string">&quot;while true; do echo hello world; sleep 5; done&quot;</span></span><br><span class="line">f4f6fc786fcbf76379833748048c8ad940dd139ce484c816889a5889d15ea187</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop/PRODUCTS/newest/NVMP/nvmp<span class="variable">$</span> docker <span class="built_in">ps</span></span><br><span class="line">CONTAINER ID   IMAGE                                    COMMAND                  CREATED              STATUS              PORTS     NAMES</span><br><span class="line">f4f6fc786fcb   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash -c &#x27;while…&quot;</span>   About a minute ago   Up About a minute             frosty_lewin</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>输出中是一个长字符串，这个叫做容器id，对每个容器来说都是唯一的，我们可以通过容器id来查看对应容器发生了什么</p>
+<p>可以通过 <code>docker ps</code>查看容器信息</p>
+<p><strong>CONTAINER ID</strong>：容器id</p>
+<p><strong>IMAGE</strong>：使用的镜像</p>
+<p><strong>COMMAND</strong>：启动容器时运行的命令</p>
+<p><strong>CREATED</strong>：容器的创建时间</p>
+<p><strong>STATUS</strong>：容器状态</p>
+<p>状态有7种</p>
+<ul>
+<li>created（已创建）</li>
+<li>restarting（重启中）</li>
+<li>running或up（运行中）</li>
+<li>removing（迁移中）</li>
+<li>paused（暂停）</li>
+<li>exited（退出）</li>
+<li>dead（死亡）</li>
+</ul>
+<p><strong>PORTS</strong>：容器的端口信息和使用的连接类型</p>
+<p><strong>NAMES</strong>：自动分配的容器名称</p>
+<p>在宿主主机内使用 <code>docker log id</code>可以查看容器内的标准输出</p>
+<p>使用 <code>docker stop id</code>可以停止容器</p>
+<h1 id="Docker容器使用"><a href="#Docker容器使用" class="headerlink" title="Docker容器使用"></a>Docker容器使用</h1><p>Docker容器是一个轻量级、可移植、自给自足的软件环境，用于运行应用程序</p>
+<p>Docker容器将应用程序及其所有的依赖项（包括库、配置文件、系统工具等）封装在一个标准化的包种，使得应用能够在任何地方一致的运行</p>
+<p>容器是操作系统级别的虚拟化，不需要运行完整的操作系统，启动和运行更为高效</p>
+<h2 id="容器与镜像的关系"><a href="#容器与镜像的关系" class="headerlink" title="容器与镜像的关系"></a>容器与镜像的关系</h2><ul>
+<li>镜像（Image）：容器的静态模板，包含了应用程序运行所需的所有依赖和文件，镜像是不可变的</li>
+<li>容器（Container）：镜像的一个运行实例，具有自己的文件系统、进程、网络等，且是动态的，容器从镜像启动，并在运行时保持可变</li>
+</ul>
+<h2 id="Docker客户端"><a href="#Docker客户端" class="headerlink" title="Docker客户端"></a>Docker客户端</h2><p>Docker整体架构由以下几个关键组件组成</p>
+<ol>
+<li>Docker Client（客户端）：Docker Client 是用户与Docker进行交互的命令行工具，它向Docker Deamon发送命令并接受响应，通过Docker Client，用户可以控制容器的生命周期，管理镜像</li>
+<li>Docker Daemon（守护进程）：Docker Deamon运行在后台，接收来自Docker Client的请求并执行操作，他负责管理系统中的容器、镜像、网络、存储等资源，Daemon是Docker体系中的核心，它与底层操作系统交互，完成资源的分配和调度</li>
+<li>Docker镜像与容器</li>
+<li>Docker Registry（镜像仓库）</li>
+</ol>
+<p>Docker Client是用户最直接接触的部分，通过Docker Client，用户可以控制容器的创建、管理、停止等操作，而这些操作的具体执行则由Docker Daemon负责</p>
+<p><img src="/../image/docker_client.png"></p>
+<p>Docker Client解析用户输入的命令，将其转化为API请求，然后通过Unix Socket或TCP与Docker Daemon通信，最终完成各种操作</p>
+<p>常用的Docker Client命令<a target="_blank" rel="noopener" href="https://www.runoob.com/docker/docker-container-usage.html">Docker command</a></p>
+<h2 id="容器使用"><a href="#容器使用" class="headerlink" title="容器使用"></a>容器使用</h2><h3 id="获取镜像"><a href="#获取镜像" class="headerlink" title="获取镜像"></a>获取镜像</h3><p>如果我们本地没有Ubuntu镜像，可以使用 <code>docker pull</code>命令来载入ubuntu镜像：</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="variable">$</span> docker pull ubuntu</span><br></pre></td></tr></table></figure>
+
+<p>笔者这里只能从公司的仓库拉取</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker pull rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">20.04</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="启动容器"><a href="#启动容器" class="headerlink" title="启动容器"></a>启动容器</h3><p>以下命令使用ubuntu镜像启动一个容器，参数以命令行模式进入该容器</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker images</span><br><span class="line">REPOSITORY                         TAG       IMAGE ID       CREATED         SIZE</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/redis    latest    <span class="number">128</span>bbe5f7793   <span class="number">7</span> days ago      <span class="number">143</span>MB</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu   latest    <span class="number">30</span>ba44506a6d   <span class="number">6</span> weeks ago     <span class="number">100</span>MB</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu   <span class="number">20.04</span>     b7bab04fd9aa   <span class="number">14</span> months ago   <span class="number">72.8</span>MB</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu   <span class="number">16.04</span>     b6f507652425   <span class="number">4</span> years ago     <span class="number">135</span>MB</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker run <span class="literal">-it</span> rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span> /bin/bash</span><br><span class="line">root@<span class="number">631</span>c18409d67:/<span class="comment">#</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>参数说明：</p>
+<ul>
+<li>-i：交互式操作</li>
+<li>-t：终端</li>
+<li>rdsource.tp-link.com:8088&#x2F;ubuntu:16.04：ubuntu镜像</li>
+<li>&#x2F;bin&#x2F;bash：放在镜像名后的是命令，这里我们希望有个交互式shell，因此用的是&#x2F;bin&#x2F;bash</li>
+</ul>
+<p>要退出终端，直接输入 <code>exit</code></p>
+<h3 id="启动已停止的容器"><a href="#启动已停止的容器" class="headerlink" title="启动已停止的容器"></a>启动已停止的容器</h3><p>查看所有容器的命令如下：</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">ps</span> <span class="literal">-a</span></span><br><span class="line">CONTAINER ID   IMAGE                                    COMMAND                  CREATED         STATUS                      PORTS     NAMES</span><br><span class="line"><span class="number">631</span>c18409d67   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>              <span class="number">8</span> minutes ago   Exited (<span class="number">0</span>) <span class="number">3</span> seconds ago              sharp_hermann</span><br><span class="line">f4f6fc786fcb   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash -c &#x27;while…&quot;</span>   <span class="number">30</span> hours ago    Exited (<span class="number">137</span>) <span class="number">30</span> hours ago             frosty_lewin</span><br><span class="line"><span class="number">1</span>a9943459ba2   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>              <span class="number">47</span> hours ago    Exited (<span class="number">0</span>) <span class="number">47</span> hours ago               sharp_lalande</span><br><span class="line"><span class="number">76615</span>ac58568   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/echo &#x27;Hello wo…&quot;</span>   <span class="number">47</span> hours ago    Exited (<span class="number">0</span>) <span class="number">47</span> hours ago               ecstatic_ganguly</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>使用 <code>docker start</code>启动一个已停止的容器</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">start</span> <span class="number">76615</span>ac58568</span><br><span class="line"><span class="number">76615</span>ac58568</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="后台运行"><a href="#后台运行" class="headerlink" title="后台运行"></a>后台运行</h3><p>在大部分场景下，我们希望docker的服务是在后台运行的，我们可以通过 <code>-d</code>指定容器的运行模式</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker run <span class="literal">-itd</span> <span class="literal">--name</span> ubuntu rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span> /bin/bash</span><br><span class="line">a7cb98668e7b5bae03360bed4975fbdd18bea1096cad28565296a7dcaeafcc7f</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">ps</span></span><br><span class="line">CONTAINER ID   IMAGE                                    COMMAND       CREATED         STATUS         PORTS     NAMES</span><br><span class="line">a7cb98668e7b   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>   <span class="number">9</span> seconds ago   Up <span class="number">7</span> seconds             ubuntu</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>加了 <code>-d</code>参数默认不会进入容器，想要进入容器需要使用指令 <code>docker exec</code></p>
+<h3 id="停止一个容器"><a href="#停止一个容器" class="headerlink" title="停止一个容器"></a>停止一个容器</h3><p>停止一个容器的命令如下</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker stop a7cb98668e7b</span><br><span class="line">a7cb98668e7b</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker restart a7cb98668e7b</span><br><span class="line">a7cb98668e7b</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>停止的容器可以通过 <code>docker restart</code>重启</p>
+<h3 id="进入容器"><a href="#进入容器" class="headerlink" title="进入容器"></a>进入容器</h3><p>在使用 <code>-d</code>参数启动容器时，容器会运行在后台，这时如果要进入容器，可以通过以下命令进入：</p>
+<ul>
+<li><code>docker attach</code>：允许你与容器的标准输入、输出和标准错误进行交互，从这个容器退出会导致容器的停止</li>
+<li><code>docker exec</code>：推荐使用，此命令会退出容器终端，但不会导致容器的停止</li>
+</ul>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker exec <span class="literal">-it</span> a7cb98668e7b /bin/bash</span><br><span class="line">root@a7cb98668e7b:/<span class="comment"># ls</span></span><br><span class="line">bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var</span><br><span class="line">root@a7cb98668e7b:/<span class="comment"># exit</span></span><br><span class="line"><span class="keyword">exit</span></span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">ps</span></span><br><span class="line">CONTAINER ID   IMAGE                                    COMMAND       CREATED          STATUS         PORTS     NAMES</span><br><span class="line">a7cb98668e7b   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>   <span class="number">15</span> minutes ago   Up <span class="number">8</span> minutes             ubuntu</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="导入和导出容器"><a href="#导入和导出容器" class="headerlink" title="导入和导出容器"></a>导入和导出容器</h3><h3 id="删除容器"><a href="#删除容器" class="headerlink" title="删除容器"></a>删除容器</h3><p>删除容器使用 <code>docker rm</code>命令</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">ps</span> <span class="literal">-a</span></span><br><span class="line">CONTAINER ID   IMAGE                                    COMMAND                  CREATED          STATUS                      PORTS     NAMES</span><br><span class="line"><span class="number">631</span>c18409d67   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>              <span class="number">32</span> minutes ago   Exited (<span class="number">0</span>) <span class="number">24</span> minutes ago             sharp_hermann</span><br><span class="line">f4f6fc786fcb   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash -c &#x27;while…&quot;</span>   <span class="number">30</span> hours ago     Exited (<span class="number">137</span>) <span class="number">30</span> hours ago             frosty_lewin</span><br><span class="line"><span class="number">1</span>a9943459ba2   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>              <span class="number">47</span> hours ago     Exited (<span class="number">0</span>) <span class="number">47</span> hours ago               sharp_lalande</span><br><span class="line"><span class="number">76615</span>ac58568   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/echo &#x27;Hello wo…&quot;</span>   <span class="number">47</span> hours ago     Exited (<span class="number">0</span>) <span class="number">22</span> minutes ago             ecstatic_ganguly</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">rm</span> <span class="operator">-f</span> <span class="number">76615</span>ac58568</span><br><span class="line"><span class="number">76615</span>ac58568</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">ps</span> <span class="literal">-a</span></span><br><span class="line">CONTAINER ID   IMAGE                                    COMMAND                  CREATED          STATUS                      PORTS     NAMES</span><br><span class="line"><span class="number">631</span>c18409d67   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>              <span class="number">32</span> minutes ago   Exited (<span class="number">0</span>) <span class="number">24</span> minutes ago             sharp_hermann</span><br><span class="line">f4f6fc786fcb   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash -c &#x27;while…&quot;</span>   <span class="number">30</span> hours ago     Exited (<span class="number">137</span>) <span class="number">30</span> hours ago             frosty_lewin</span><br><span class="line"><span class="number">1</span>a9943459ba2   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu:<span class="number">16.04</span>   <span class="string">&quot;/bin/bash&quot;</span>              <span class="number">47</span> hours ago     Exited (<span class="number">0</span>) <span class="number">47</span> hours ago               sharp_lalande</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="查看WEB应用容器"><a href="#查看WEB应用容器" class="headerlink" title="查看WEB应用容器"></a>查看WEB应用容器</h3><p>尝试使用docker构建一个web应用程序</p>
+<p>使用 <code>docker search</code>在仓库中搜索是否有该镜像</p>
+<p>然后 <code>docker pull</code>拉取镜像</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker search rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp</span><br><span class="line">NAME                                       DESCRIPTION                                     STARS     OFFICIAL   AUTOMATED</span><br><span class="line">training/webapp                                                                            <span class="number">92</span>                   [<span class="type">OK</span>]</span><br><span class="line">airbyte/webapp                                                                             <span class="number">17</span></span><br><span class="line">......</span><br><span class="line">kubeflow/training<span class="literal">-operator-conformance</span>                                                     <span class="number">0</span></span><br><span class="line">webapp7/webapp7                            Our english academy                             <span class="number">0</span></span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker pull rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp</span><br><span class="line"><span class="keyword">Using</span> default tag: latest</span><br><span class="line">latest: Pulling from training/webapp</span><br><span class="line">e190868d63f8: Pull complete</span><br><span class="line">......</span><br><span class="line">a4c1b0cb7af7: Pull complete</span><br><span class="line">Digest: sha256:<span class="number">06</span>e9c1983bd6d5db5fba376ccd63bfa529e8d02f23d5079b8f74a616308fb11d</span><br><span class="line">Status: Downloaded newer image <span class="keyword">for</span> rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp:latest</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp:latest</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker images</span><br><span class="line">REPOSITORY                                  TAG       IMAGE ID       CREATED        SIZE</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu            <span class="number">16.04</span>     b6f507652425   <span class="number">4</span> years ago    <span class="number">135</span>MB</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp   latest    <span class="number">6</span>fae60ef3446   <span class="number">11</span> years ago   <span class="number">349</span>MB</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker run <span class="literal">-d</span> <span class="literal">-P</span> rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp python app.py</span><br><span class="line"><span class="number">2</span>f500a2c98ebaf6e2f0214cdf585afe3f62843f5de09f7028818c570a3447aa7</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker <span class="built_in">ps</span></span><br><span class="line">CONTAINER ID   IMAGE                                       COMMAND           CREATED         STATUS         PORTS                                         NAMES</span><br><span class="line"><span class="number">2</span>f500a2c98eb   rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp   <span class="string">&quot;python app.py&quot;</span>   <span class="number">6</span> seconds ago   Up <span class="number">6</span> seconds   <span class="number">0.0</span>.<span class="number">0.0</span>:<span class="number">49153</span>-&gt;<span class="number">5000</span>/tcp, :::<span class="number">49153</span>-&gt;<span class="number">5000</span>/tcp   frosty_fermi</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>使用 <code>docker run</code>命令运行容器，<code>-d</code>表示后台运行，<code>-P</code>将容器内部使用的网络端口随机映射到我们使用的主机上</p>
+<p>使用 <code>docker ps</code>可以查看我们正在运行的容器，这里多了端口信息PORT 0.0.0.0:49153-&gt;5000&#x2F;tcp，Docker开放了5000端口（默认Python Flask端口）映射到主机的49153端口上</p>
+<p>我们也可以通过 <code>-p</code>参数设置不一样的端口，例如 <code>docker run -d -p 5000:5000 training/webapp python app.py</code></p>
+<h3 id="网络端口的快捷方式"><a href="#网络端口的快捷方式" class="headerlink" title="网络端口的快捷方式"></a>网络端口的快捷方式</h3><p>通过 <code>docker ps</code>可以查看到容器的端口映射，使用 <code>docker port</code>可以查看指定容器的某个确定端口映射到宿主机的端口号</p>
+<p>例如上面我们创建的web应用容器ID为 <code>2f500a2c98eb</code>，名字为 <code>frosty_fermi</code></p>
+<p>可以使用以下命令查看容器端口的映射情况</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker port frosty_fermi</span><br><span class="line"><span class="number">5000</span>/tcp -&gt; <span class="number">0.0</span>.<span class="number">0.0</span>:<span class="number">49153</span></span><br><span class="line"><span class="number">5000</span>/tcp -&gt; :::<span class="number">49153</span></span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker port <span class="number">2</span>f500a2c98eb</span><br><span class="line"><span class="number">5000</span>/tcp -&gt; <span class="number">0.0</span>.<span class="number">0.0</span>:<span class="number">49153</span></span><br><span class="line"><span class="number">5000</span>/tcp -&gt; :::<span class="number">49153</span></span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="查看WEB应用程序日志"><a href="#查看WEB应用程序日志" class="headerlink" title="查看WEB应用程序日志"></a>查看WEB应用程序日志</h3><p><code>docker logs</code>可以查看容器内部的标准输出</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker logs <span class="operator">-f</span> frosty_fermi</span><br><span class="line"> * Running on http://<span class="number">0.0</span>.<span class="number">0.0</span>:<span class="number">5000</span>/ (Press CTRL+C to quit)</span><br><span class="line"><span class="number">192.168</span>.<span class="number">10.1</span> - - [<span class="number">03</span>/<span class="type">Jun</span>/<span class="number">2026</span> <span class="number">08</span>:<span class="number">56</span>:<span class="number">25</span>] <span class="string">&quot;GET / HTTP/1.1&quot;</span> <span class="number">200</span> -</span><br><span class="line"><span class="number">192.168</span>.<span class="number">10.1</span> - - [<span class="number">03</span>/<span class="type">Jun</span>/<span class="number">2026</span> <span class="number">08</span>:<span class="number">56</span>:<span class="number">25</span>] <span class="string">&quot;GET /favicon.ico HTTP/1.1&quot;</span> <span class="number">404</span> -</span><br><span class="line"></span><br><span class="line">^C</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><code>-f</code>让 <code>docker logs</code>像使用 <code>tail -f</code>一样来输出容器内部的标准输出</p>
+<h3 id="查看WEB应用程序容器的进程"><a href="#查看WEB应用程序容器的进程" class="headerlink" title="查看WEB应用程序容器的进程"></a>查看WEB应用程序容器的进程</h3><p><code>docker top</code>可以查看容器内部运行的进程</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker top frosty_fermi</span><br><span class="line">UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD</span><br><span class="line">root                <span class="number">86768</span>               <span class="number">86734</span>               <span class="number">0</span>                   <span class="number">16</span>:<span class="number">55</span>               ?                   <span class="number">00</span>:<span class="number">00</span>:<span class="number">00</span>            python app.py</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> </span><br></pre></td></tr></table></figure>
+
+<h3 id="检查WEB应用程序"><a href="#检查WEB应用程序" class="headerlink" title="检查WEB应用程序"></a>检查WEB应用程序</h3><p>使用 <code>docker inspect</code>来查看Docker的底层信息，它会返回一个JSON文件记录着Docker容器的配置和状态信息</p>
+<h1 id="Docker镜像使用"><a href="#Docker镜像使用" class="headerlink" title="Docker镜像使用"></a>Docker镜像使用</h1><p>当运行容器时，使用的镜像如果在本地中不存在，docker就会自动从docker镜像仓库中下载，默认是从docker hub公共镜像源下载</p>
+<h2 id="查找镜像"><a href="#查找镜像" class="headerlink" title="查找镜像"></a>查找镜像</h2><p>使用 <code>docker search</code>搜索镜像</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker search rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/centos</span><br><span class="line">NAME                           DESCRIPTION                                     STARS     OFFICIAL   AUTOMATED</span><br><span class="line">centos                         DEPRECATED; The official build of CentOS.       <span class="number">7783</span>      [<span class="type">OK</span>]</span><br><span class="line">centos/systemd                 systemd enabled base container.                 <span class="number">114</span>                  [<span class="type">OK</span>]</span><br><span class="line">centos/mysql<span class="literal">-57-centos7</span>        MySQL <span class="number">5.7</span> SQL database server                   <span class="number">94</span></span><br><span class="line">centos/httpd<span class="literal">-24-centos7</span>        Platform <span class="keyword">for</span> running Apache httpd <span class="number">2.4</span> or bui…   <span class="number">46</span></span><br><span class="line">centos/postgresql<span class="literal">-96-centos7</span>   PostgreSQL is an advanced Object<span class="literal">-Relational</span> …   <span class="number">45</span></span><br><span class="line">centos/python<span class="literal">-35-centos7</span>       Platform <span class="keyword">for</span> building and running Python <span class="number">3.5</span>…   <span class="number">39</span></span><br><span class="line">centos/php<span class="literal">-56-centos7</span>          Platform <span class="keyword">for</span> building and running PHP <span class="number">5.6</span> ap…   <span class="number">34</span></span><br><span class="line">centos/mysql<span class="literal">-56-centos7</span>        MySQL <span class="number">5.6</span> SQL database server                   <span class="number">23</span></span><br><span class="line">centos/postgresql<span class="literal">-10-centos7</span>   PostgreSQL is an advanced Object<span class="literal">-Relational</span> …   <span class="number">21</span></span><br><span class="line">centos/nginx<span class="literal">-112-centos7</span>       Platform <span class="keyword">for</span> running nginx <span class="number">1.12</span> or building …   <span class="number">16</span></span><br><span class="line">centos/nginx<span class="literal">-18-centos7</span>        Platform <span class="keyword">for</span> running nginx <span class="number">1.8</span> or building n…   <span class="number">14</span></span><br><span class="line">centos/mariadb<span class="literal">-101-centos7</span>     MariaDB <span class="number">10.1</span> SQL database server                <span class="number">13</span></span><br><span class="line">centos/mongodb<span class="literal">-36-centos7</span>      MongoDB NoSQL database server                   <span class="number">12</span></span><br><span class="line">centos/redis<span class="literal">-32-centos7</span>        Redis <span class="keyword">in</span><span class="literal">-memory</span> <span class="keyword">data</span> structure store, used a…   <span class="number">6</span></span><br><span class="line">centos/ruby<span class="literal">-22-centos7</span>         Platform <span class="keyword">for</span> building and running Ruby <span class="number">2.2</span> a…   <span class="number">3</span></span><br><span class="line">centos/httpd<span class="literal">-24-centos8</span>                                                        <span class="number">3</span></span><br><span class="line">centos/mariadb<span class="literal">-103-centos8</span>                                                     <span class="number">2</span></span><br><span class="line">dockette/centos                My Custom CentOS Dockerfiles                    <span class="number">1</span>                    [<span class="type">OK</span>]</span><br><span class="line">eclipse/centos                 CentOS based minimal stack with only git and…   <span class="number">1</span>                    [<span class="type">OK</span>]</span><br><span class="line">centos/redis<span class="literal">-5-centos8</span>                                                         <span class="number">0</span></span><br><span class="line">corpusops/centos               centos corpusops baseimage                      <span class="number">0</span></span><br><span class="line">centos/postgresql<span class="literal">-12-centos8</span>                                                   <span class="number">0</span></span><br><span class="line">centos/postgresql<span class="literal">-10-centos8</span>                                                   <span class="number">0</span></span><br><span class="line">centos/nginx<span class="literal">-114-centos8</span>                                                       <span class="number">0</span></span><br><span class="line">centos/mysql<span class="literal">-80-centos8</span>                                                        <span class="number">0</span></span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>NAME：镜像仓库源的名称</li>
+<li>DESCRIPTION：镜像的描述</li>
+<li>OFFICIAL：是否docker官方发布</li>
+<li>stars：类似GitHub里面的star</li>
+<li>AUTOMATED：自动构建</li>
+</ul>
+<h2 id="创建镜像"><a href="#创建镜像" class="headerlink" title="创建镜像"></a>创建镜像</h2><p>当我们从docker镜像仓库中下载的镜像不能满足我们的需求时，我们可以通过以下两种方式对镜像进行更改</p>
+<ol>
+<li>从已经创建的容器中更新镜像，并且提交这个镜像</li>
+<li>使用Dockerfile指令来创建一个新的镜像</li>
+</ol>
+<h3 id="更新镜像"><a href="#更新镜像" class="headerlink" title="更新镜像"></a>更新镜像</h3><p>更新镜像之前，我们需要使用镜像来创建一个容器</p>
+<p>进入容器后，更新系统</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="variable">$</span> apt<span class="literal">-get</span> update</span><br><span class="line"><span class="variable">$</span> apt<span class="literal">-get</span> install vim</span><br></pre></td></tr></table></figure>
+
+<p>在完成操作后，输入 <code>exit</code>退出容器</p>
+<p>此时该容器为按我们需求更改的容器，我们可以通过 <code>docker commit</code>来提交容器副本</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker commit <span class="literal">-m</span>=<span class="string">&quot;install vim&quot;</span> <span class="literal">-a</span>=<span class="string">&quot;qw&quot;</span> <span class="number">2</span>bf674928cce qw/ubuntu:<span class="number">16.04</span>.v2</span><br><span class="line">sha256:<span class="number">2</span>ea1cd7d86ab571980b7ec9f5b8e2284870d740078f45000b2e56198e86c451e</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span> docker images</span><br><span class="line">REPOSITORY                                  TAG        IMAGE ID       CREATED          SIZE</span><br><span class="line">qw/ubuntu                                   <span class="number">16.04</span>.v2   <span class="number">2</span>ea1cd7d86ab   <span class="number">13</span> seconds ago   <span class="number">221</span>MB</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/ubuntu            <span class="number">16.04</span>      b6f507652425   <span class="number">4</span> years ago      <span class="number">135</span>MB</span><br><span class="line">rdsource.tp<span class="literal">-link</span>.com:<span class="number">8088</span>/training/webapp   latest     <span class="number">6</span>fae60ef3446   <span class="number">11</span> years ago     <span class="number">349</span>MB</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop<span class="variable">$</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>各个参数说明</p>
+<ul>
+<li>-m：提交的描述信息</li>
+<li>-a：指定镜像作者</li>
+<li>2bf674928cce：容器ID</li>
+<li>qw&#x2F;ubuntu:16.04.v2：指定要创建的目标镜像名</li>
+</ul>
+<h2 id="构建镜像"><a href="#构建镜像" class="headerlink" title="构建镜像"></a>构建镜像</h2><p>使用命令 <code>docker build</code>，从零开始来创建一个新的镜像，为此，我们需要创建一个dockerfile文件，其中包含一组指令来告诉Docker如何构建我们的镜像</p>
+<p>dockerfile是一个文本文件，包含了构建docker镜像的所有指令</p>
+<h3 id="dockerfile指令"><a href="#dockerfile指令" class="headerlink" title="dockerfile指令"></a>dockerfile指令</h3><table>
+<thead>
+<tr>
+<th align="center">dockerfile指令</th>
+<th align="center">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">FROM</td>
+<td align="center">指定基础镜像，用于后续的指令构建</td>
+</tr>
+<tr>
+<td align="center">MAINTAINER</td>
+<td align="center">指定dockerfile的作者&#x2F;维护者</td>
+</tr>
+<tr>
+<td align="center">LABEL</td>
+<td align="center">添加镜像的元数据，使用键值对的形式</td>
+</tr>
+<tr>
+<td align="center">RUN</td>
+<td align="center">在构建过程中在镜像中执行命令</td>
+</tr>
+<tr>
+<td align="center">CMD</td>
+<td align="center">指定容器创建时的默认命令（可以被覆盖）</td>
+</tr>
+<tr>
+<td align="center">ENTRYPOINT</td>
+<td align="center">设置容器创建时的主要命令（不可被覆盖）</td>
+</tr>
+<tr>
+<td align="center">EXPOSE</td>
+<td align="center">声明容器运行时监听的特定网络端口</td>
+</tr>
+<tr>
+<td align="center">ENV</td>
+<td align="center">在容器内部设置环境变量</td>
+</tr>
+<tr>
+<td align="center">ADD</td>
+<td align="center">将文件、目录或远程URL复制到镜像中</td>
+</tr>
+<tr>
+<td align="center">COPY</td>
+<td align="center">将文件或目录复制到镜像中</td>
+</tr>
+<tr>
+<td align="center">VOLUME</td>
+<td align="center">为容器创建挂载点或声明卷</td>
+</tr>
+<tr>
+<td align="center">WORKDIR</td>
+<td align="center">设置后续指令的工作目录</td>
+</tr>
+<tr>
+<td align="center">USER</td>
+<td align="center">指定后续指令的用户上下文</td>
+</tr>
+<tr>
+<td align="center">ARG</td>
+<td align="center">定义在构建过程中传递给构建器的变量，可使用docker build命令设置</td>
+</tr>
+<tr>
+<td align="center">ONBUILD</td>
+<td align="center">当该镜像被用作另一个构建过程的基础时，添加触发器</td>
+</tr>
+<tr>
+<td align="center">STOPSIGNAL</td>
+<td align="center">设置发送给容器以退出的系统调用信号</td>
+</tr>
+<tr>
+<td align="center">HEALTHCHECK</td>
+<td align="center">定义周期性检查容器健康状态的命令</td>
+</tr>
+<tr>
+<td align="center">SHELL</td>
+<td align="center">覆盖Docker中默认的shell</td>
+</tr>
+</tbody></table>
+<p><strong>FROM</strong></p>
+<p>定制的镜像都是基于FROM的镜像</p>
+<p><strong>RUN</strong></p>
+<p>用于执行后面跟着的命令行命令，有以下两种格式</p>
+<ul>
+<li>shell格式： RUN &lt;命令行命令&gt;</li>
+<li>exec格式： RUN [“可执行文件”, “参数1”, “参数2”]</li>
+</ul>
+<figure class="highlight dockerfile"><table><tr><td class="code"><pre><span class="line"><span class="keyword">FROM</span> ubuntu</span><br><span class="line"></span><br><span class="line"><span class="keyword">RUN</span><span class="language-bash"> apt-get update</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">RUN</span><span class="language-bash"> [<span class="string">&quot;./build.sh&quot;</span>, <span class="string">&quot;c675dv1&quot;</span>]</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>COPY</strong></p>
+<p>复制指令，从上下文目录中复制文件或者目录到容器里指定路径</p>
+<p><code>COPY &lt;source&gt; &lt;direction&gt;</code></p>
+<figure class="highlight dockerfile"><table><tr><td class="code"><pre><span class="line"><span class="keyword">FROM</span> ubuntu</span><br><span class="line"></span><br><span class="line"><span class="keyword">COPY</span><span class="language-bash"> hom* /mydir/</span></span><br></pre></td></tr></table></figure>
+
+<p>目标路径不存在的话会自动创建</p>
+<p><strong>ADD</strong></p>
+<p>与COPY使用格式类似，功能也类似，但是ADD在执行&lt;源文件&gt;为tar压缩文件的话，会在复制时解压</p>
+<p><strong>CMD</strong></p>
+<p>类似于RUN命令，用于运行程序，但二者运行的时间点不同</p>
+<ul>
+<li>CMD在 <code>docker run</code>时运行</li>
+<li>RUN在 <code>docker build</code></li>
+</ul>
+<p>作用：为启动的容器指定默认要运行的程序，程序运行结束，容器也就结束，CMD指令指定的程序可被 <code>docker run</code>命令行参数中指定要运行的程序所覆盖</p>
+<p>注意：如果dockerfile中存在多个CMD指令，仅最后一个生效</p>
+<p><strong>ENTRYPOINT</strong></p>
+<p>类似CMD指令，但不会被 <code>docker run</code>的命令行参数所覆盖，而且这些参数会被当做参数送给ENTRYPOINT指令指定的程序</p>
+<p>但是如果 <code>docker run</code>时使用了 <code>--entrypoint</code>选项，将覆盖ENTRYPOINT指定的程序</p>
+<p><strong>ENV</strong></p>
+<p>设置环境变量，定义了环境变量，那么在后续的指令中，就可以使用这个环境变量</p>
+<p><code>ENV &lt;key&gt; &lt;value&gt;</code></p>
+<p><code>ENV &lt;key1&gt;=&lt;value1&gt; &lt;key2&gt;=&lt;value2&gt;</code></p>
+<p><strong>ARG</strong></p>
+<p>与ENV作用一致，不过作用域不一样，ARG设置的环境变量仅对dockerfile内有效，也就是说只有 <code>docker build</code>的过程中有效，构建好的环境内不存在此环境变量</p>
+<p><strong>VOLUME</strong></p>
+<p>定义匿名数据卷，在启动容器时忘记挂在数据卷，会自动挂载到匿名卷</p>
+<p>在启动容器 <code>docker run</code>的时候，我们可以通过 <code>-v</code>参数修改挂载点</p>
+<p>作用：避免重要的数据，因容器重启而丢失，避免容器不断变大</p>
+<p><strong>EXPOSE</strong></p>
+<p>仅仅只是声明端口</p>
+<p><strong>WORKDIR</strong></p>
+<p>指定工作目录，用WORKDIR指定的工作目录，会在构建镜像的每一层中都存在，以后各层的当前目录就被改为指定目录，如果该目录不存在，WORKDIR会帮你创建</p>
+<p><code>docker build</code>构建镜像过程中，每一个RUN命令都是新建的一层，只有通过WORKDIR创建的目录才会一直存在</p>
+<p><strong>USER</strong></p>
+<p>用于指定执行后续命令的用户和用户组</p>
+<p><strong>HEALTHCHECK</strong></p>
+<p>用于指定某个程序或者指令来监控docker容器服务的运行状态</p>
+<h1 id="Docker容器连接"><a href="#Docker容器连接" class="headerlink" title="Docker容器连接"></a>Docker容器连接</h1><p>容器中可以运行一些网络应用，要让外部也可以访问这些应用，可以通过 <code>-P</code>或 <code>-p</code>参数来指定端口映射</p>
+<ul>
+<li><code>-P</code>：容器内部端口<strong>随机</strong>映射到主机端口</li>
+<li><code>-p</code>：容器内部端口绑定到指定的主机端口</li>
+</ul>
+<p><code>docker port</code>可以快捷查看端口的绑定情况</p>
+<h2 id="Docker容器互联"><a href="#Docker容器互联" class="headerlink" title="Docker容器互联"></a>Docker容器互联</h2><p>docker有一个连接系统允许将多个容器连接在一起，共享连接信息</p>
+<p>docker连接会创建一个父子关系，其中父容器可以看到子容器的信息</p>
+<h3 id="容器命名"><a href="#容器命名" class="headerlink" title="容器命名"></a>容器命名</h3><p>创建一个容器的时候，docker会自动对它进行命名，另外我们也可以使用 <code>--name</code>标识来命名容器</p>
+<h3 id="新建网络"><a href="#新建网络" class="headerlink" title="新建网络"></a>新建网络</h3><p>下面先创建一个新的docker网络</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop/study<span class="variable">$</span> docker network create <span class="literal">-d</span> bridge <span class="built_in">test-net</span></span><br><span class="line"><span class="number">88976</span>a7b0700e8ffe1d514f8e9e8a13de1a8f57a4a29048e2c00c380cdaa1da6</span><br><span class="line">qw@qw<span class="literal">-virtual-machine</span>:~/Desktop/study<span class="variable">$</span> docker network <span class="built_in">ls</span></span><br><span class="line">NETWORK ID     NAME       DRIVER    SCOPE</span><br><span class="line"><span class="number">56396710</span>fbb5   bridge     bridge    local</span><br><span class="line"><span class="number">32</span>fb2b19134a   host       host      local</span><br><span class="line">d3b9f51224d8   none       null      local</span><br><span class="line"><span class="number">88976</span>a7b0700   <span class="built_in">test-net</span>   bridge    local</span><br></pre></td></tr></table></figure>
+
+<p><code>-d</code>指定docker网络类型，有bridge、overlay</p>
+<p>其中overlay网络类型用于swarm mode，本小节可以忽略</p>
+<h3 id="连接容器"><a href="#连接容器" class="headerlink" title="连接容器"></a>连接容器</h3><p>运行一个容器并连接到新建的test-net网络</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">沙漠中的草V</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/07/docker/">http://example.com/2026/12/07/docker/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/docker/">docker</a></div><div class="post-share"><div class="social-share" data-image="/image/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/07/Shell%E8%84%9A%E6%9C%AC/" title="Shell脚本"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">Shell脚本</div></div><div class="info-2"><div class="info-item-1">shell脚本简介shell脚本是什么？  shell命令按一定语法组成的文件  shell脚本有什么用？  批处理文件&#x2F;整合命令  软件启动 性能监控 日志分析   shell命令的本质  内置命令&#x2F;外部命令可通过type查看命令类型 type cdtype ifconfig shell会根据$PATH环境变量下的路径，查找外部命令 常用的shell解释器有哪些？  /etc/shells可查看  cat /etc/shellsls /bin/*sh  shell启动方式  当程序执行 指定解释器运行 source和.  /bin/bash hello.shsource hello.sh. hello.sh   shell脚本语法网上教程较多，这里只简单介绍下 定义变量var=value       # 不能有空格var=&quot;value&quot;var=&#x27;value&#x27;     # 使用单引号，内部引用了其他变量时不会进行展开替换  使用变量 $variable ${variable}  将命令的结果赋值给变量variable=`...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/image/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">沙漠中的草V</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">4</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">0</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/X-iaowu" target="_blank" title="Github"><i class="fab fa-github"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Docker%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5"><span class="toc-number">1.</span> <span class="toc-text">Docker基础概念</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%95%9C%E5%83%8F%EF%BC%88image%EF%BC%89"><span class="toc-number">1.1.</span> <span class="toc-text">镜像（image）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%EF%BC%88container%EF%BC%89"><span class="toc-number">1.2.</span> <span class="toc-text">容器（container）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%93%E5%BA%93%EF%BC%88repository%EF%BC%89"><span class="toc-number">1.3.</span> <span class="toc-text">仓库（repository）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Registry-VS-Repositiry"><span class="toc-number">1.3.1.</span> <span class="toc-text">Registry VS Repositiry</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Docker%E5%AE%89%E8%A3%85"><span class="toc-number">2.</span> <span class="toc-text">Docker安装</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Docker-Hello-world"><span class="toc-number">3.</span> <span class="toc-text">Docker Hello world</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Docker%E5%AE%B9%E5%99%A8%E4%BD%BF%E7%94%A8"><span class="toc-number">4.</span> <span class="toc-text">Docker容器使用</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E4%B8%8E%E9%95%9C%E5%83%8F%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-number">4.1.</span> <span class="toc-text">容器与镜像的关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Docker%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-number">4.2.</span> <span class="toc-text">Docker客户端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E4%BD%BF%E7%94%A8"><span class="toc-number">4.3.</span> <span class="toc-text">容器使用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E9%95%9C%E5%83%8F"><span class="toc-number">4.3.1.</span> <span class="toc-text">获取镜像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.2.</span> <span class="toc-text">启动容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%B7%B2%E5%81%9C%E6%AD%A2%E7%9A%84%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.3.</span> <span class="toc-text">启动已停止的容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8E%E5%8F%B0%E8%BF%90%E8%A1%8C"><span class="toc-number">4.3.4.</span> <span class="toc-text">后台运行</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%81%9C%E6%AD%A2%E4%B8%80%E4%B8%AA%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.5.</span> <span class="toc-text">停止一个容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%85%A5%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.6.</span> <span class="toc-text">进入容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E5%92%8C%E5%AF%BC%E5%87%BA%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.7.</span> <span class="toc-text">导入和导出容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%A0%E9%99%A4%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.8.</span> <span class="toc-text">删除容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8BWEB%E5%BA%94%E7%94%A8%E5%AE%B9%E5%99%A8"><span class="toc-number">4.3.9.</span> <span class="toc-text">查看WEB应用容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E7%AB%AF%E5%8F%A3%E7%9A%84%E5%BF%AB%E6%8D%B7%E6%96%B9%E5%BC%8F"><span class="toc-number">4.3.10.</span> <span class="toc-text">网络端口的快捷方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8BWEB%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E6%97%A5%E5%BF%97"><span class="toc-number">4.3.11.</span> <span class="toc-text">查看WEB应用程序日志</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8BWEB%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E5%AE%B9%E5%99%A8%E7%9A%84%E8%BF%9B%E7%A8%8B"><span class="toc-number">4.3.12.</span> <span class="toc-text">查看WEB应用程序容器的进程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A3%80%E6%9F%A5WEB%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F"><span class="toc-number">4.3.13.</span> <span class="toc-text">检查WEB应用程序</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Docker%E9%95%9C%E5%83%8F%E4%BD%BF%E7%94%A8"><span class="toc-number">5.</span> <span class="toc-text">Docker镜像使用</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E6%89%BE%E9%95%9C%E5%83%8F"><span class="toc-number">5.1.</span> <span class="toc-text">查找镜像</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E9%95%9C%E5%83%8F"><span class="toc-number">5.2.</span> <span class="toc-text">创建镜像</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E9%95%9C%E5%83%8F"><span class="toc-number">5.2.1.</span> <span class="toc-text">更新镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E9%95%9C%E5%83%8F"><span class="toc-number">5.3.</span> <span class="toc-text">构建镜像</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#dockerfile%E6%8C%87%E4%BB%A4"><span class="toc-number">5.3.1.</span> <span class="toc-text">dockerfile指令</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Docker%E5%AE%B9%E5%99%A8%E8%BF%9E%E6%8E%A5"><span class="toc-number">6.</span> <span class="toc-text">Docker容器连接</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Docker%E5%AE%B9%E5%99%A8%E4%BA%92%E8%81%94"><span class="toc-number">6.1.</span> <span class="toc-text">Docker容器互联</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E5%91%BD%E5%90%8D"><span class="toc-number">6.1.1.</span> <span class="toc-text">容器命名</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B0%E5%BB%BA%E7%BD%91%E7%BB%9C"><span class="toc-number">6.1.2.</span> <span class="toc-text">新建网络</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9E%E6%8E%A5%E5%AE%B9%E5%99%A8"><span class="toc-number">6.1.3.</span> <span class="toc-text">连接容器</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/07/docker/" title="docker">docker</a><time datetime="2026-12-07T13:10:52.000Z" title="Created 2026-12-07 21:10:52">2026-12-07</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/07/Shell%E8%84%9A%E6%9C%AC/" title="Shell脚本">Shell脚本</a><time datetime="2026-12-07T06:18:28.000Z" title="Created 2026-12-07 14:18:28">2026-12-07</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/06/%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86%E4%B8%8E%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90/" title="用户管理与文件权限">用户管理与文件权限</a><time datetime="2026-12-06T05:53:45.000Z" title="Created 2026-12-06 13:53:45">2026-12-06</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/My-First-Blog/" title="My First Blog">My First Blog</a><time datetime="2026-12-03T02:37:36.000Z" title="Created 2026-12-03 10:37:36">2026-12-03</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/image/index.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 沙漠中的草V</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
